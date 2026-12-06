@@ -148,21 +148,21 @@ al-hosan-checker/
       </a>
     </td>
     <td align="center">
-      <a href="https://chat.z.ai/">
-        <img src="screenshots/contrib-super-z.png" width="120" alt="Super Z" /><br/>
-        <b>Super Z</b>
-      </a>
-    </td>
-    <td align="center">
-      <a href="https://arena.ai/agent">
-        <img src="screenshots/contrib-arena.png" width="120" alt="lm Arena" /><br/>
-        <b>lm Arena</b>
-      </a>
-    </td>
-    <td align="center">
-      <a href="https://claude.ai/new">
+      <a href="https://github.com/claude">
         <img src="screenshots/contrib-claude.png" width="120" alt="Claude" /><br/>
         <b>Claude</b>
+      </a>
+    </td>
+    <td align="center">
+      <a href="https://github.com/arena-agent">
+        <img src="screenshots/contrib-arena.png" width="120" alt="Arena Agent" /><br/>
+        <b>Arena Agent</b>
+      </a>
+    </td>
+    <td align="center">
+      <a href="https://chatgpt.com/">
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/ChatGPT-Logo.svg" width="120" alt="ChatGPT" /><br/>
+        <b>ChatGPT</b>
       </a>
     </td>
   </tr>
@@ -171,4 +171,3 @@ al-hosan-checker/
 ---
 
 **صُنع بحب ❤️ لمجتمع IPTV العربي**
-
