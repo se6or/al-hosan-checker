@@ -149,7 +149,7 @@ al-hosan-checker/
     </td>
     <td align="center">
       <a href="https://github.com/claude">
-        <img src="screenshots/contrib-claude.png" width="120" alt="Claude" /><br/>
+        <img src="https://github.com/claude.png" width="120" alt="Claude" /><br/>
         <b>Claude</b>
       </a>
     </td>
