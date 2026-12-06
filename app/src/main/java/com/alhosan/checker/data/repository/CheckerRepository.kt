@@ -404,8 +404,6 @@ class CheckerRepository(
             .header("User-Agent", "IPTVSmartersPro/4.0 (Linux; Android 10) ExoPlayerLib/2.18.1")
             .header("Accept", accept)
             .header("Accept-Language", "en-US,en;q=0.9,*;q=0.8")
-            // Gzip compression shrinks big VOD/series payloads 70–90%.
-            .header("Accept-Encoding", "gzip, deflate")
             .header("Cache-Control", "no-cache")
         // NOTE: intentionally NO "Connection: close" — let OkHttp reuse the
         // keep-alive TCP/TLS connection across the 3 parallel category
