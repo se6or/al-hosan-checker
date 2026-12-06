@@ -211,9 +211,7 @@ class CheckerRepository(
                             "ssl_failed",
                             "connection_refused",
                             "connection_reset",
-                            "timeout",
-                            "dns_failed",
-                            "network_unreachable"
+                            "timeout"
                         )
                     ) {
                         return@withContext attempt
