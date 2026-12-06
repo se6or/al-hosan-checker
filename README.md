@@ -155,7 +155,7 @@ al-hosan-checker/
     </td>
     <td align="center">
       <a href="https://github.com/arena-agent">
-        <img src="screenshots/contrib-arena.png" width="120" alt="Arena Agent" /><br/>
+        <img src="https://avatars.githubusercontent.com/u/297053741?v=4" width="120" alt="Arena Agent" /><br/>
         <b>Arena Agent</b>
       </a>
     </td>
