@@ -12,8 +12,8 @@ android {
         applicationId = "com.alhosan.checker"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.0.9"
+        versionCode = 10
+        versionName = "1.0.10"
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
@@ -22,9 +22,11 @@ android {
 
     signingConfigs {
         create("release") {
-            // Credentials come from environment variables (set as GitHub Secrets in CI).
-            // Never hardcode them in this file.
-            storeFile = rootProject.file("alhosan-release.keystore")
+            // CI restores the signing key from GitHub Secrets into a temporary file.
+            // For local release builds, set ALHOSAN_KEYSTORE_PATH to your private keystore.
+            val keystorePath = System.getenv("ALHOSAN_KEYSTORE_PATH")
+                ?: rootProject.file("alhosan-release.keystore").absolutePath
+            storeFile = file(keystorePath)
             storePassword = System.getenv("ALHOSAN_KS_PASS") ?: ""
             keyAlias = "alhosan"
             keyPassword = System.getenv("ALHOSAN_KEY_PASS") ?: ""
