@@ -161,7 +161,7 @@ al-hosan-checker/
     </td>
     <td align="center">
       <a href="https://chatgpt.com/">
-        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/ChatGPT-Logo.svg" width="120" alt="ChatGPT" /><br/>
+        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/ChatGPT-Logo.svg" width="120" alt="ChatGPT" style="background-color:#ffffff; padding:12px; border-radius:8px;" /><br/>
         <b>ChatGPT</b>
       </a>
     </td>
