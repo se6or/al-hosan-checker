@@ -179,17 +179,18 @@ class CheckerRepository(
 
                 val rawHost = input.host.trim().trimEnd('/')
                 val (hostScheme, hostNoScheme) = stripScheme(rawHost)
-                // Try the user-supplied scheme first, then fall back to the other.
+                // Respect an explicitly supplied scheme. If the user omitted it,
+                // always protect credentials by trying HTTPS before legacy HTTP.
                 val schemesToTry = if (hostScheme != null) {
                     listOf(hostScheme, if (hostScheme == "https") "http" else "https")
                 } else {
-                    listOf("http", "https")  // default: HTTP first (most IPTV panels)
+                    listOf("https", "http")
                 }
 
                 var lastError: Throwable? = null
                 var lastErrorCode = "unknown"
 
-                for (scheme in schemesToTry) {
+                for ((index, scheme) in schemesToTry.withIndex()) {
                     val host = "$scheme://$hostNoScheme"
                     val attempt = tryOnce(host, input.username, input.password)
                     attempt.exceptionOrNull()?.let {
@@ -197,8 +198,15 @@ class CheckerRepository(
                         lastErrorCode = it.message ?: "unknown"
                     }
                     if (attempt.isSuccess) return@withContext attempt
-                    // Don't retry auth_failed — credentials are wrong regardless of scheme
-                    if (lastErrorCode == "auth_failed") return@withContext attempt
+
+                    // Never send credentials over HTTP after an ordinary API response
+                    // (e.g. 401/403, 404, or a server-side error). Only try the
+                    // legacy HTTP endpoint after an HTTPS transport/TLS failure.
+                    if (index < schemesToTry.lastIndex &&
+                        lastErrorCode !in setOf("ssl_failed", "connection_refused", "connection_reset")
+                    ) {
+                        return@withContext attempt
+                    }
                 }
 
                 Result.failure(lastError ?: Exception("unknown"))
