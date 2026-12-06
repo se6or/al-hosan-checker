@@ -207,7 +207,14 @@ class CheckerRepository(
                     // (e.g. 401/403, 404, or a server-side error). Only try the
                     // legacy HTTP endpoint after an HTTPS transport/TLS failure.
                     if (index < schemesToTry.lastIndex &&
-                        lastErrorCode !in setOf("ssl_failed", "connection_refused", "connection_reset", "timeout")
+                        lastErrorCode !in setOf(
+                            "ssl_failed",
+                            "connection_refused",
+                            "connection_reset",
+                            "timeout",
+                            "dns_failed",
+                            "network_unreachable"
+                        )
                     ) {
                         return@withContext attempt
                     }
