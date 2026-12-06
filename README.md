@@ -165,6 +165,12 @@ al-hosan-checker/
         <b>ChatGPT</b>
       </a>
     </td>
+    <td align="center">
+      <a href="https://chat.z.ai/">
+        <img src="screenshots/contrib-super-z.png" width="120" alt="Super Z" /><br/>
+        <b>Super Z</b>
+      </a>
+    </td>
   </tr>
 </table>
 
