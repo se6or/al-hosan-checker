@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - '.github/workflows/purge-keystore-history.yml'
 
 permissions:
   contents: write
