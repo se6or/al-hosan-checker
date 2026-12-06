@@ -24,6 +24,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.ConnectionSpec
 import okhttp3.Dispatcher
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.net.URI
@@ -285,7 +286,7 @@ class CheckerRepository(
 
     private fun safeHostForLog(host: String): String =
         runCatching {
-            okhttp3.HttpUrl.get(host).let { it.scheme + "://" + it.host + ":" + it.port }
+            host.toHttpUrl().let { it.scheme + "://" + it.host + ":" + it.port }
         }.getOrDefault("invalid-host")
 
     /** One attempt to fetch the Xtream API for a given (scheme+host, user, pass). */
