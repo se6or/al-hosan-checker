@@ -203,7 +203,7 @@ class CheckerRepository(
                     // (e.g. 401/403, 404, or a server-side error). Only try the
                     // legacy HTTP endpoint after an HTTPS transport/TLS failure.
                     if (index < schemesToTry.lastIndex &&
-                        lastErrorCode !in setOf("ssl_failed", "connection_refused", "connection_reset")
+                        lastErrorCode !in setOf("ssl_failed", "connection_refused", "connection_reset", "timeout")
                     ) {
                         return@withContext attempt
                     }
@@ -411,6 +411,7 @@ class CheckerRepository(
     private fun isRetryablePanelTransportFailure(e: Throwable): Boolean {
         val msg = e.message.orEmpty()
         return isSslFailure(e) ||
+            e is java.net.SocketTimeoutException ||
             e is java.net.SocketException ||
             e is java.io.EOFException ||
             msg.contains("connection reset", ignoreCase = true) ||
