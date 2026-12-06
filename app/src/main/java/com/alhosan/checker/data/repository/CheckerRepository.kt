@@ -24,6 +24,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.ConnectionSpec
 import okhttp3.Dispatcher
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.net.URI
@@ -88,12 +89,16 @@ class CheckerRepository(
         // Global ceiling — must be slightly larger than the biggest single
         // category so we never cancel a category that's almost done.
         private const val TOTAL_COUNT_TIMEOUT_MS = 65_000L
+        // Initial subscription check: bounded retries for transient network failures.
+        private const val MAX_AUTH_RETRIES = 2
+        private const val AUTH_RETRY_BACKOFF_MS = 700L
     }
 
     private val client = OkHttpClient.Builder()
-        .connectTimeout(6, TimeUnit.SECONDS)
-        .readTimeout(25, TimeUnit.SECONDS) // large IPTV panels can return multi-MB JSON
-        .writeTimeout(8, TimeUnit.SECONDS)
+        .connectTimeout(12, TimeUnit.SECONDS)
+        .readTimeout(35, TimeUnit.SECONDS) // allow slower IPTV panels to return auth JSON
+        .writeTimeout(10, TimeUnit.SECONDS)
+        .callTimeout(45, TimeUnit.SECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
         .retryOnConnectionFailure(true)
@@ -192,7 +197,7 @@ class CheckerRepository(
 
                 for ((index, scheme) in schemesToTry.withIndex()) {
                     val host = "$scheme://$hostNoScheme"
-                    val attempt = tryOnce(host, input.username, input.password)
+                    val attempt = tryAuthWithRetries(host, input.username, input.password)
                     attempt.exceptionOrNull()?.let {
                         lastError = it
                         lastErrorCode = it.message ?: "unknown"
@@ -203,7 +208,12 @@ class CheckerRepository(
                     // (e.g. 401/403, 404, or a server-side error). Only try the
                     // legacy HTTP endpoint after an HTTPS transport/TLS failure.
                     if (index < schemesToTry.lastIndex &&
-                        lastErrorCode !in setOf("ssl_failed", "connection_refused", "connection_reset", "timeout")
+                        lastErrorCode !in setOf(
+                            "ssl_failed",
+                            "connection_refused",
+                            "connection_reset",
+                            "timeout"
+                        )
                     ) {
                         return@withContext attempt
                     }
@@ -232,6 +242,52 @@ class CheckerRepository(
         val cleanRest = rest.substringBefore('/').substringBefore('?').substringBefore('#')
         return scheme to cleanRest
     }
+
+    /**
+     * Retry only transient transport/server failures. Authentication failures,
+     * invalid responses and ordinary 4xx responses are final and never retried.
+     */
+    private suspend fun tryAuthWithRetries(
+        host: String,
+        username: String,
+        password: String
+    ): Result<Subscription> {
+        var result = tryOnce(host, username, password)
+        var retry = 0
+
+        while (retry < MAX_AUTH_RETRIES) {
+            val code = result.exceptionOrNull()?.message ?: return result
+            val retryable = code in setOf(
+                "dns_failed",
+                "timeout",
+                "connection_refused",
+                "connection_reset",
+                "network_unreachable",
+                "http_500",
+                "http_502",
+                "http_503",
+                "http_504"
+            )
+            if (!retryable) return result
+
+            retry++
+            val waitMs = AUTH_RETRY_BACKOFF_MS * retry
+            Log.w(
+                "CheckerRepo",
+                "Transient check failure (" + code + "); retry " + retry + "/" +
+                    MAX_AUTH_RETRIES + " for " + safeHostForLog(host) + " after " + waitMs + "ms"
+            )
+            delay(waitMs)
+            result = tryOnce(host, username, password)
+        }
+
+        return result
+    }
+
+    private fun safeHostForLog(host: String): String =
+        runCatching {
+            host.toHttpUrl().let { it.scheme + "://" + it.host + ":" + it.port }
+        }.getOrDefault("invalid-host")
 
     /** One attempt to fetch the Xtream API for a given (scheme+host, user, pass). */
     private suspend fun tryOnce(host: String, username: String, password: String): Result<Subscription> =
